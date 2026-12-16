@@ -2,13 +2,13 @@
 // 
 // Copyright (c) 2008 - 2010 Accenture. All rights reserved.
 // This component and the accompanying materials are made available
-// under the terms of the "Eclipse Public License v1.0"
+// under the terms of the "Eclipse Public License v2.0"
 // which accompanies this distribution, and is available
-// at the URL "http://www.eclipse.org/legal/epl-v10.html".
-// 
+// at the URL "https://www.eclipse.org/legal/epl-2.0/".
+// SPDX-License-Identifier: EPL-2.0
 // Initial Contributors:
 // Accenture - Initial contribution
-//
+// The NeoSymbian Authors (2026): swi lists and shows packages without SWI's launcher (store ST9).
 
 #include "swi.h"
 #include <fshell/common.mmh>
@@ -315,10 +315,22 @@ CSwiSisInstallerAO::~CSwiSisInstallerAO()
 
 void CSwiSisInstallerAO::ConstructL()
 	{
-	iLauncher = CAsyncLauncher::NewL();
+	// NeoSymbian: the launcher and the install preferences are made when an install or uninstall needs them, so
+	// listing works where only the registry is there (NEOINST installs; SWI's launcher isn't built)
 	User::LeaveIfError(iRegistrySession.Connect());
-	iPrefs = Swi::CInstallPrefs::NewL();
-	iPrefs->SetPerformRevocationCheck(EFalse); // TODO - not currently supported in CCmdSwi
+	}
+
+void CSwiSisInstallerAO::LauncherL()
+	{
+	if (!iLauncher)
+		{
+		iLauncher = CAsyncLauncher::NewL();
+		}
+	if (!iPrefs)
+		{
+		iPrefs = Swi::CInstallPrefs::NewL();
+		iPrefs->SetPerformRevocationCheck(EFalse); // TODO - not currently supported in CCmdSwi
+		}
 	}
 
 void CSwiSisInstallerAO::RunL()
@@ -328,7 +340,10 @@ void CSwiSisInstallerAO::RunL()
 
 void CSwiSisInstallerAO::DoCancel()
 	{
-	iLauncher->CancelOperation();
+	if (iLauncher)
+		{
+		iLauncher->CancelOperation();
+		}
 	iParent.Finished(KErrCancel);
 	}
 
@@ -356,6 +371,7 @@ void CSwiSisInstallerAO::PrintDetails(Swi::CSisRegistryPackage& aPackage)
 void CSwiSisInstallerAO::InstallL(TFileName& aInstallFile)
 	{
 	// install regular sis file
+	LauncherL();
 	ASSERT(iPrefs);
 	ASSERT(iLauncher);
 	iLauncher->InstallL(*this, aInstallFile, *iPrefs, iStatus);
@@ -365,6 +381,7 @@ void CSwiSisInstallerAO::InstallL(TFileName& aInstallFile)
 void CSwiSisInstallerAO::UninstallL(const TUid& aPackageUid)
 	{
 	// remove regular sis file
+	LauncherL();
 	ASSERT(iLauncher);
 	ASSERT(!iRegPackage);
 	Swi::CSisRegistryPackage* iRegPackage = GetSisRegistryPackageL(aPackageUid);

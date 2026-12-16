@@ -2,13 +2,13 @@
 // 
 // Copyright (c) 2008 - 2010 Accenture. All rights reserved.
 // This component and the accompanying materials are made available
-// under the terms of the "Eclipse Public License v1.0"
+// under the terms of the "Eclipse Public License v2.0"
 // which accompanies this distribution, and is available
-// at the URL "http://www.eclipse.org/legal/epl-v10.html".
-// 
+// at the URL "https://www.eclipse.org/legal/epl-2.0/".
+// SPDX-License-Identifier: EPL-2.0
 // Initial Contributors:
 // Accenture - Initial contribution
-//
+// The NeoSymbian Authors (2026): swi lists and shows packages without SWI's launcher (store ST9).
 
 #ifndef _SWI_CMD_
 #define _SWI_CMD_
@@ -151,6 +151,7 @@ public:
 private:
 	CSwiSisInstallerAO(MCmdSwiParent& aParent, RFs& aFs, TBool aVerbose, TBool aQuiet);
 	void ConstructL();
+	void LauncherL(); // NeoSymbian: makes the launcher and preferences on first use
 	
 	void PrintDetails(Swi::CSisRegistryPackage& aPackage);
 	void DisplayPackageL(const TUid& aPackageUid);
